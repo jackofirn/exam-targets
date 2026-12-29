@@ -1,0 +1,32 @@
+{
+  "name": "SAMPLE 101 Imaginary Physics",
+  "mode": "weighted",
+  "credits": 4,
+  "round_to": null,
+  "scale": [
+    {"letter": "A", "min": 90}, {"letter": "B", "min": 80}, {"letter": "C", "min": 70},
+    {"letter": "D", "min": 60}, {"letter": "F", "min": 0}
+  ],
+  "categories": [
+    {"name": "Homework", "weight": 20, "count": 6, "items": [
+      {"name": "Homework 1", "score": 9, "out_of": 10},
+      {"name": "Homework 2", "score": 8, "out_of": 10},
+      {"name": "Homework 3", "score": 10, "out_of": 10},
+      {"name": "Homework 4", "score": 9, "out_of": 10}
+    ]},
+    {"name": "Labs", "weight": 20, "items": [
+      {"name": "Lab 1: Rolling marbles", "score": 18, "out_of": 20},
+      {"name": "Lab 2: Paper bridges", "score": 19, "out_of": 20},
+      {"name": "Lab 3: Kitchen pendulum", "out_of": 20, "due": "2030-04-18"}
+    ]},
+    {"name": "Midterms", "kind": "exam", "weight": 30, "items": [
+      {"name": "Midterm 1", "score": 82, "out_of": 100},
+      {"name": "Midterm 1 feedback survey", "score": 1, "out_of": 1},
+      {"name": "Practice midterm 2", "score": 45, "out_of": 100},
+      {"name": "Midterm 2", "out_of": 100, "due": "2030-04-11"}
+    ]},
+    {"name": "Final exam", "kind": "exam", "weight": 30, "items": [
+      {"name": "Final exam", "out_of": 150, "due": "2030-05-08"}
+    ]}
+  ]
+}

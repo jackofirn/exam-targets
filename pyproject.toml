@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exam-targets"
+version = "0.1.0"
+description = "What you need on the remaining exams for each letter grade: weights, points, dropped scores and extra credit"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "jackofirn" }]
+dependencies = ["fastapi>=0.115", "jinja2>=3.1", "python-multipart>=0.0.18", "uvicorn>=0.30"]
+
+[project.urls]
+Homepage = "https://github.com/jackofirn/exam-targets"
+Issues = "https://github.com/jackofirn/exam-targets/issues"
+
+[project.optional-dependencies]
+test = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+exam-targets = "exam_targets.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+exam_targets = ["samples/*.json", "templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

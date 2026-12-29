@@ -1,0 +1,32 @@
+{
+  "name": "SAMPLE 120 Made-Up Literature",
+  "mode": "points",
+  "credits": 3,
+  "round_to": null,
+  "scale": [
+    {"letter": "A", "min": 93}, {"letter": "A-", "min": 90}, {"letter": "B+", "min": 87},
+    {"letter": "B", "min": 83}, {"letter": "B-", "min": 80}, {"letter": "C", "min": 70},
+    {"letter": "D", "min": 60}, {"letter": "F", "min": 0}
+  ],
+  "categories": [
+    {"name": "Essays", "points": 200, "items": [
+      {"name": "Essay 1", "score": 43, "out_of": 50},
+      {"name": "Essay 2", "score": 66, "out_of": 75},
+      {"name": "Essay 3", "out_of": 75, "due": "2030-04-22"}
+    ]},
+    {"name": "Discussion", "points": 100, "count": 10, "items": [
+      {"name": "Discussion 1", "score": 10, "out_of": 10},
+      {"name": "Discussion 2", "score": 9, "out_of": 10},
+      {"name": "Discussion 3", "score": 10, "out_of": 10},
+      {"name": "Discussion 4", "score": 8, "out_of": 10},
+      {"name": "Discussion 5", "score": 10, "out_of": 10}
+    ]},
+    {"name": "Exams", "kind": "exam", "points": 200, "items": [
+      {"name": "Exam 1", "score": 88, "out_of": 100},
+      {"name": "Exam 2", "out_of": 100, "due": "2030-05-06"}
+    ]},
+    {"name": "Extra credit", "kind": "extra", "points": 10, "items": [
+      {"name": "Went to a poetry reading", "score": 5, "out_of": 5}
+    ]}
+  ]
+}

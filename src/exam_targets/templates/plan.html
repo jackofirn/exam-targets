@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Grading plan - Exam Targets{% endblock %}
+{% macro cat_row(k, from) %}
+<tr>
+  <td><input type="hidden" name="cat_from" value="{{ from }}"><input name="cat_name" value="{{ k.name or '' }}" aria-label="Category name" placeholder="Homework" maxlength="80"></td>
+  <td><select name="cat_kind" aria-label="Kind">{% for v, t in (("work", "Work"), ("exam", "Exams"), ("extra", "Extra credit")) %}<option value="{{ v }}" {{ "selected" if k.kind == v }}>{{ t }}</option>{% endfor %}</select></td>
+  <td><input name="cat_weight" value="{{ k.weight|num if k.name else '' }}" class="n" inputmode="decimal" aria-label="Weight, percent"></td>
+  <td><input name="cat_points" value="{{ k.points|num if k.name else '' }}" class="n" inputmode="decimal" aria-label="Points"></td>
+  <td><input name="cat_count" value="{{ (k.count or '')|num if k.name else '' }}" class="n" inputmode="numeric" aria-label="How many items"></td>
+  <td><input name="cat_drop" value="{{ (k.drop_lowest or '')|num if k.name else '' }}" class="n" inputmode="numeric" aria-label="Drop lowest"></td>
+  <td><select name="cat_equal" aria-label="Averaging"><option value="no">By points</option><option value="yes" {{ "selected" if k.equal }}>Each the same</option></select></td>
+  <td><input name="cat_assume" value="{{ k.assume|num if k.name else '' }}" class="n" inputmode="decimal" aria-label="Expected percent on what's left"></td>
+</tr>
+{% endmacro %}
+{% block main %}
+<h1>{{ "Grading plan" if id else "Add a course" }}</h1>
+<form method="post" class="plan">
+  <section class="card fields">
+    <label>Course <input name="name" value="{{ c.name or '' }}" required maxlength="120"></label>
+    <label>Graded by <select name="mode"><option value="weighted">Category weights</option><option value="points" {{ "selected" if c.mode == "points" }}>Total points</option></select></label>
+    <label>Credits <input name="credits" value="{{ c.credits|num if c.credits else '' }}" class="n" inputmode="decimal"></label>
+    <label>In the GPA <select name="pass_fail"><option value="no">Yes</option><option value="yes" {{ "selected" if c.pass_fail }}>No (pass/fail)</option></select></label>
+    <label>Rounding <select name="round_to">{% for v, t in (("", "None"), ("0", "To a whole percent"), ("1", "To a tenth")) %}<option value="{{ v }}" {{ "selected" if c.round_to|num == v }}>{{ t }}</option>{% endfor %}</select></label>
+    <label class="wide">Letter cutoffs, in percent <input name="scale" value="{{ scale }}" placeholder="A 93, A- 90, B 80"></label>
+  </section>
+  <section class="card">
+    <h2>Categories</h2>
+    <div class="scroll"><table class="items" id="cats"><thead><tr><th>Name</th><th>Kind</th><th>Weight %</th><th>Points</th><th>Items</th><th>Drop lowest</th><th>Averaging</th><th>Expect %</th></tr></thead><tbody>
+      {% for k in c.categories %}{{ cat_row(k, loop.index0 if id else "") }}{% endfor %}
+      {% for _ in range(2 if c.categories else 4) %}{{ cat_row({}, "") }}{% endfor %}
+    </tbody></table></div>
+    <button type="button" class="quiet" data-add-row>Another row</button>
+    <ul class="fine">
+      <li><b>Weight</b> is for courses graded by weights, <b>Points</b> for courses graded by total points. For extra credit, Points is the most it can add.</li>
+      <li><b>Items</b> is how many there will be in the whole term. Leave it empty to use only the ones you list.</li>
+      <li><b>Expect</b> replaces your average as the guess for work still to come.</li>
+      <li>Clear a name to remove a category and its scores.</li>
+    </ul>
+  </section>
+  <button>Save plan</button>
+</form>
+{% if not id %}
+<form method="post" action="/import" enctype="multipart/form-data" class="card"><h2>Or import a course file</h2><input type="file" name="file" accept=".json,application/json" aria-label="Course file"> <button class="quiet">Import</button></form>
+{% endif %}
+{% endblock %}

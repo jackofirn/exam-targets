@@ -1,0 +1,27 @@
+{
+  "name": "SAMPLE 210 Pretend Statistics",
+  "mode": "weighted",
+  "credits": 3,
+  "round_to": 0,
+  "scale": [
+    {"letter": "A", "min": 90}, {"letter": "B", "min": 80}, {"letter": "C", "min": 70},
+    {"letter": "D", "min": 60}, {"letter": "F", "min": 0}
+  ],
+  "categories": [
+    {"name": "Quizzes", "weight": 30, "count": 8, "drop_lowest": 2, "equal": true, "items": [
+      {"name": "Quiz 1", "score": 7, "out_of": 10},
+      {"name": "Quiz 2", "score": 0, "out_of": 10},
+      {"name": "Quiz 3", "score": 18, "out_of": 20},
+      {"name": "Quiz 4", "score": 8, "out_of": 10},
+      {"name": "Quiz 5", "score": 10, "out_of": 10}
+    ]},
+    {"name": "Project", "weight": 20, "items": [
+      {"name": "Project", "score": 86, "out_of": 100}
+    ]},
+    {"name": "Exams", "kind": "exam", "weight": 50, "count": 3, "items": [
+      {"name": "Exam 1", "score": 74, "out_of": 80},
+      {"name": "Exam 2", "out_of": 80, "due": "2030-04-15"},
+      {"name": "Exam 3", "out_of": 80, "due": "2030-05-09"}
+    ]}
+  ]
+}

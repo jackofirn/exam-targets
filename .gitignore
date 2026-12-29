@@ -1,0 +1,18 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+.env
+*.db
+*.db-*
+
+# Local credentials and private keys
+.env.*
+!.env.example
+!.env.sample
+*.key
+*.p12
+*.pfx
+*.pem

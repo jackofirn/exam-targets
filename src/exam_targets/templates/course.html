@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% from "bar.html" import bar %}
+{% block title %}{{ r.name }} - Exam Targets{% endblock %}
+{% set titles = {"exams": "Exams left, the same score on each", "next": "Next exam only", "all": "Everything left, the same score on all of it"} %}
+{% set reasons = {"nothing_left": "Nothing left here.", "no_pace": "Some of the other work has no scores yet, so there is nothing to judge it by. Enter a first score, or set an expected percent in the grading plan.", "no_weights": "Every weight is 0."} %}
+{% macro item_row(c, i, extra) %}
+<tr class="{{ 'ignored' if i.name and i.in_grade is false }}">
+  <td><input type="hidden" name="item_cat" value="{{ c }}"><input name="item_name" value="{{ i.name or '' }}" aria-label="Name" placeholder="Add an item" maxlength="120"></td>
+  <td><input name="item_score" value="{{ i.score|num }}" inputmode="decimal" aria-label="Score" class="n"></td>
+  <td><input name="item_out_of" value="{{ i.out_of|num }}" inputmode="decimal" aria-label="Out of" class="n"></td>
+  <td><input name="item_due" value="{{ i.due or '' }}" type="date" aria-label="Date"></td>
+  <td><select name="item_counts" aria-label="Counts"><option value="auto">Auto</option><option value="yes" {{ 'selected' if i.counts is true }}>Yes</option><option value="no" {{ 'selected' if i.counts is false }}>No</option></select></td>
+  <td class="worth">{% if not i.name %}{% elif i.in_grade is false %}not counted{% elif i.dropped %}dropped{% elif extra %}on top{% elif i.worth is defined and i.worth is not none %}{{ "%.1f"|format(i.worth) }}%{% endif %}</td>
+</tr>
+{% endmacro %}
+{% block main %}
+<div class="top"><h1>{{ r.name }}</h1><nav><a href="/courses/{{ id }}/plan">Grading plan</a> <a href="/courses/{{ id }}/export">Export</a></nav></div>
+<div class="stats">
+  <div><small>Now</small><strong>{{ r.now|percent if r.now is not none else "No scores" }}</strong><span>{{ r.now_letter or "" }}</span></div>
+  <div><small>{{ "Final" if r.finished else "Heading for" }}</small><strong>{{ r.heading|percent if r.heading is not none else "Unknown yet" }}</strong><span>{{ r.heading_letter or "" }}</span></div>
+  {% if r.extra %}<div><small>Extra credit</small><strong>+{{ r.extra|num }}</strong><span>{{ "points" if r.mode == "points" else "% on top" }}</span></div>{% endif %}
+</div>
+{{ bar(r) }}
+{% for w in r.warnings %}<p class="note">{{ w }}</p>{% endfor %}
+
+{% if r.coming %}
+<h2>What each letter needs</h2>
+<div class="cards">
+{% for scope in ("exams", "next", "all") %}{% set t = r.targets[scope] %}
+{% if scope != "next" or r.targets.exams.on|length > 1 %}
+<section class="card">
+  <h3>{{ titles[scope] }}</h3>
+  {% if t.on %}<p class="on">{{ t.on|map(attribute="name")|join(", ") if t.on|length < 5 else t.on|length ~ " pieces of work" }}</p>{% endif %}
+  {% if t.reason %}<p>{{ reasons[t.reason] }}</p>{% else %}
+  <table class="need"><tbody>{% for row in t.rows %}
+    <tr class="{{ row.status }}"><th scope="row">{{ row.letter }}</th><td class="from">from {{ row.min|num }}%</td><td>{{ row|need }}</td></tr>
+  {% endfor %}</tbody></table>{% endif %}
+</section>{% endif %}
+{% endfor %}
+</div>
+<p class="fine">Work outside each box is assumed to go at your pace: {% for k in r.categories if k.left %}{{ k.name }} {{ k.pace|percent(1) if k.pace is not none else "unknown" }} ({{ k.basis }}){{ "; " if not loop.last }}{% endfor %}. "Secured" and "no longer possible" hold whatever happens in the rest.</p>
+
+<h2>What if</h2>
+<section class="card" id="whatif" data-url="/api/courses/{{ id }}/what-if">
+  <p class="result">Final grade <strong data-out aria-live="polite">{{ r.heading|percent }} {{ r.heading_letter or "" }}</strong></p>
+  {% for s in r.coming %}
+  <label class="slide"><span>{{ s.name }}{% if s.due %} <small>{{ s.due }}</small>{% endif %} <small>worth {{ "%.1f"|format(s.worth or 0) }}%</small></span>
+    <input type="range" min="0" max="100" step="1" name="{{ s.key }}" value="{{ (s.pace if s.pace is not none else 0)|round|int }}" {{ "data-unknown" if s.pace is none }}><output>{{ s.pace|percent(1) if s.pace is not none else "?" }}</output></label>
+  {% endfor %}
+  <button type="button" class="quiet" data-reset>Back to your pace</button>
+</section>
+{% endif %}
+
+{% if r.drops %}<p>{% for d in r.drops %}{{ d.category }}: the lowest {{ d.allowed }} {{ "is" if d.allowed == 1 else "are" }} dropped; {{ d.zeros }} zero{{ "" if d.zeros == 1 else "s" }} so far, {% if d.left >= 0 %}{{ d.left }} skip{{ "" if d.left == 1 else "s" }} left{% else %}{{ -d.left }} of them count{% endif %}. {% endfor %}</p>{% endif %}
+
+<h2>Scores</h2>
+<p class="fine">Leave the score empty for work still to come. Clear a name to remove its row.</p>
+<form method="post" action="/courses/{{ id }}/scores">
+{% for k in r.categories %}{% set c = loop.index0 %}
+<section class="card">
+  <h3>{{ k.name }} <small>{% if k.kind == "extra" %}extra credit{% elif r.mode == "weighted" %}{{ k.weight|num }}% of the grade{% elif k.points %}{{ k.points|num }} points{% endif %}{% if k.now is not none %}, {{ k.now|percent }} so far{% endif %}</small></h3>
+  <div class="scroll"><table class="items"><thead><tr><th>Name</th><th>Score</th><th>Out of</th><th>Date</th><th>Counts</th><th>Worth</th></tr></thead><tbody>
+  {% for i in (draft.categories[c]["items"] if draft else k["items"]) %}{{ item_row(c, i, k.kind == "extra") }}{% endfor %}
+  {{ item_row(c, {}, false) }}
+  </tbody></table></div>
+</section>
+{% endfor %}
+<button>Save scores</button>
+</form>
+<form method="post" action="/courses/{{ id }}/delete" data-confirm="Delete {{ r.name }} and its scores?"><button class="quiet danger">Delete course</button></form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{# One scale from `lo` to 100: the range still possible, where the grade is now, and where it is heading. #}
+{% macro bar(r) %}
+{% if r.lowest is not none and r.highest is not none %}
+{% set low = [r.lowest, r.now if r.now is not none else 100, 95]|min %}
+{% set lo = [0, ((low - 5) // 10 * 10)]|max %}
+{% macro at(p) %}{{ ((([[p, lo]|max, 100]|min) - lo) / (100 - lo) * 100)|round(2) }}{% endmacro %}
+<div class="bar" role="img" aria-label="Final grade can still land between {{ r.lowest|percent }} and {{ r.highest|percent }}{% if r.heading is not none %}, heading for {{ r.heading|percent }}{% endif %}">
+  <div class="track">
+    <span class="range" style="left:{{ at(r.lowest) }}%;right:{{ 100 - at(r.highest)|float }}%" title="Still possible: {{ r.lowest|percent }} to {{ r.highest|percent }}"></span>
+    {% for s in r.scale if s.min > lo and s.min < 100 %}<i class="cut" style="left:{{ at(s.min) }}%"></i>{% endfor %}
+    {% if r.now is not none %}<b class="now" style="left:{{ at(r.now) }}%" title="Now: {{ r.now|percent }}"></b>{% endif %}
+    {% if r.heading is not none %}<b class="heading" style="left:{{ at(r.heading) }}%" title="Heading for {{ r.heading|percent }}"></b>{% endif %}
+  </div>
+  <div class="ticks">{% for s in r.scale if s.min > lo and s.min < 100 %}<span style="left:{{ at(s.min) }}%" title="{{ s.letter }} from {{ '%g'|format(s.min) }}%">{{ s.letter }}</span>{% endfor %}</div>
+  <p class="key"><span><i class="k-range"></i>still possible {{ r.lowest|percent(1) }} to {{ r.highest|percent(1) }}</span>{% if r.now is not none %}<span><i class="k-now"></i>now</span>{% endif %}{% if r.heading is not none %}<span><i class="k-heading"></i>heading for</span>{% endif %}</p>
+</div>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "bar.html" import bar %}
+{% block main %}
+<h1>Where each class is heading</h1>
+{% if courses|selectattr("sample")|list %}
+<form class="note" method="post" action="/samples/remove"><span>The SAMPLE courses are made up, to show how this works.</span> <button class="quiet">Remove samples</button></form>
+{% endif %}
+{% if gpa.now.gpa is not none %}
+<p class="gpa">GPA now <strong>{{ "%.2f"|format(gpa.now.gpa) }}</strong>{% if gpa.heading.gpa is not none %}, heading for <strong>{{ "%.2f"|format(gpa.heading.gpa) }}</strong>{% endif %} <small>over {{ gpa.now.credits|num }} graded credits, 4.0 scale</small></p>
+{% endif %}
+{% for r in courses %}
+<section class="card">
+  <h2><a href="/courses/{{ r.id }}">{{ r.name }}</a></h2>
+  <p class="line">{% if r.now is none %}Nothing scored yet.{% else %}Now <strong>{{ r.now|percent }} {{ r.now_letter }}</strong>{% if r.finished %} (finished){% elif r.heading is not none %}, heading for <strong>{{ r.heading|percent }} {{ r.heading_letter }}</strong>{% endif %}{% endif %}</p>
+  {{ bar(r) }}
+  {% set t = r.targets.exams if r.targets.exams.rows else r.targets.all %}
+  {% set open = t.rows|selectattr("status", "equalto", "reachable")|list %}
+  {% if open %}<p>Needed on {{ t.on|map(attribute="name")|join(" and ") if t.on|length < 3 else "each of the " ~ t.on|length ~ " scores left" }}:
+    {% for row in open[:3] %}<span class="chip"><b>{{ row.letter }}</b> {{ row|need }}</span>{% endfor %}</p>{% endif %}
+</section>
+{% else %}
+<p>No courses yet. <a href="/new">Add one</a>, or bring the samples back.</p>
+<form method="post" action="/samples/add"><button class="quiet">Load samples</button></form>
+{% endfor %}
+{% endblock %}
